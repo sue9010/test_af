@@ -1,0 +1,204 @@
+import sys
+from PyQt5.QtWidgets import *
+from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QPixmap
+
+from rtsp.rtsp_streamer import RTSPStreamer
+from control.api_gu import OldCameraAPI
+from control.api_new import NewCameraAPI
+from config.camera_type import OLD_CAMERA, NEW_CAMERA
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        self.setWindowTitle("IP Camera Control Program")
+
+        main_widget = QWidget()
+        self.setCentralWidget(main_widget)
+
+        main_layout = QHBoxLayout(main_widget)
+
+        # Left panel for video stream
+        self.video_label = QLabel("Video Stream will be displayed here.")
+        self.video_label.setAlignment(Qt.AlignCenter)
+        self.video_label.setFrameShape(QFrame.StyledPanel)
+        main_layout.addWidget(self.video_label, 1)
+
+        # Right panel for controls
+        control_panel = QFrame()
+        control_panel.setFrameShape(QFrame.StyledPanel)
+        control_panel.setFixedWidth(200)
+        main_layout.addWidget(control_panel)
+
+        control_layout = QVBoxLayout(control_panel)
+
+        # Connection group
+        connection_group = QGroupBox("Connection")
+        control_layout.addWidget(connection_group)
+
+        connection_layout = QGridLayout()
+        connection_group.setLayout(connection_layout)
+
+        connection_layout.addWidget(QLabel("IP:"), 0, 0)
+        self.ip_input = QLineEdit()
+        connection_layout.addWidget(self.ip_input, 0, 1)
+
+        connection_layout.addWidget(QLabel("ID:"), 1, 0)
+        self.id_input = QLineEdit()
+        connection_layout.addWidget(self.id_input, 1, 1)
+
+        connection_layout.addWidget(QLabel("PW:"), 2, 0)
+        self.pw_input = QLineEdit()
+        self.pw_input.setEchoMode(QLineEdit.Password)
+        connection_layout.addWidget(self.pw_input, 2, 1)
+
+        self.old_camera_radio = QRadioButton("구형")
+        self.new_camera_radio = QRadioButton("신형")
+        self.new_camera_radio.setChecked(True)
+        
+        self.camera_type_group = QButtonGroup()
+        self.camera_type_group.addButton(self.old_camera_radio)
+        self.camera_type_group.addButton(self.new_camera_radio)
+
+        connection_layout.addWidget(self.old_camera_radio, 3, 0)
+        connection_layout.addWidget(self.new_camera_radio, 3, 1)
+
+        self.connect_button = QPushButton("연결")
+        self.connect_button.clicked.connect(self.connect_camera)
+        connection_layout.addWidget(self.connect_button, 4, 0, 1, 2)
+
+        # Control group
+        self.control_group = QGroupBox("Control")
+        self.control_group.setEnabled(False)
+        control_layout.addWidget(self.control_group)
+
+        control_group_layout = QVBoxLayout()
+        self.control_group.setLayout(control_group_layout)
+
+        self.nuc_button = QPushButton("NUC")
+        self.nuc_button.clicked.connect(self.nuc_at_once)
+        control_group_layout.addWidget(self.nuc_button)
+
+        focus_layout = QHBoxLayout()
+        control_group_layout.addLayout(focus_layout)
+
+        self.focus_in_button = QPushButton("Focus In")
+        self.focus_in_button.pressed.connect(self.focus_in_start)
+        self.focus_in_button.released.connect(self.focus_stop)
+        focus_layout.addWidget(self.focus_in_button)
+
+        self.focus_out_button = QPushButton("Focus Out")
+        self.focus_out_button.pressed.connect(self.focus_out_start)
+        self.focus_out_button.released.connect(self.focus_stop)
+        focus_layout.addWidget(self.focus_out_button)
+
+        zoom_layout = QHBoxLayout()
+        control_group_layout.addLayout(zoom_layout)
+
+        self.zoom_in_button = QPushButton("Zoom In")
+        self.zoom_in_button.pressed.connect(self.zoom_in_start)
+        self.zoom_in_button.released.connect(self.zoom_stop)
+        zoom_layout.addWidget(self.zoom_in_button)
+
+        self.zoom_out_button = QPushButton("Zoom Out")
+        self.zoom_out_button.pressed.connect(self.zoom_out_start)
+        self.zoom_out_button.released.connect(self.zoom_stop)
+        zoom_layout.addWidget(self.zoom_out_button)
+
+        control_layout.addStretch(1)
+
+        self.rtsp_streamer = None
+        self.camera_api = None
+
+    def connect_camera(self):
+        ip = self.ip_input.text()
+        user_id = self.id_input.text()
+        password = self.pw_input.text()
+
+        if not ip:
+            QMessageBox.warning(self, "Error", "IP 주소를 입력하세요.")
+            return
+
+        if self.rtsp_streamer:
+            self.rtsp_streamer.stop_stream()
+
+        # RTSP 스트림은 항상 시작
+        if self.new_camera_radio.isChecked():
+            rtsp_url = NEW_CAMERA["rtsp_url"].format(ip=ip)
+        else:
+            rtsp_url = OLD_CAMERA["rtsp_url"].format(ip=ip)
+
+        self.rtsp_streamer = RTSPStreamer(rtsp_url)
+        self.rtsp_streamer.frame_signal.connect(self.update_video_frame)
+        self.rtsp_streamer.set_video_label_size(self.video_label.size())
+        self.rtsp_streamer.start_stream()
+
+        # API 제어는 NewCameraAPI 객체 생성 시 바로 활성화
+        if self.new_camera_radio.isChecked():
+            self.camera_api = NewCameraAPI(ip, user_id, password)
+            self.control_group.setEnabled(True)
+        else:
+            self.camera_api = OldCameraAPI(ip, user_id, password)
+            self.control_group.setEnabled(True) # 구형은 별도 로그인 없이 바로 활성화
+
+    def update_video_frame(self, pixmap):
+        self.video_label.setPixmap(pixmap)
+
+    def nuc_at_once(self):
+        if self.camera_api:
+            self.camera_api.nuc_at_once()
+
+    def focus_in_start(self):
+        if self.camera_api:
+            if isinstance(self.camera_api, NewCameraAPI):
+                self.camera_api.focus_start('in')
+            else:
+                self.camera_api.focus_start(50)
+
+    def focus_out_start(self):
+        if self.camera_api:
+            if isinstance(self.camera_api, NewCameraAPI):
+                self.camera_api.focus_start('out')
+            else:
+                self.camera_api.focus_start(-50)
+
+    def focus_stop(self):
+        if self.camera_api:
+            self.camera_api.focus_stop()
+
+    def zoom_in_start(self):
+        if self.camera_api:
+            if isinstance(self.camera_api, NewCameraAPI):
+                self.camera_api.zoom_start('in')
+            else:
+                self.camera_api.zoom_start(30)
+
+    def zoom_out_start(self):
+        if self.camera_api:
+            if isinstance(self.camera_api, NewCameraAPI):
+                self.camera_api.zoom_start('out')
+            else:
+                self.camera_api.zoom_start(-30)
+
+    def zoom_stop(self):
+        if self.camera_api:
+            self.camera_api.zoom_stop()
+
+    def closeEvent(self, event):
+        if self.rtsp_streamer:
+            self.rtsp_streamer.stop_stream()
+        
+        # API 핸들러가 존재하면 리소스를 정리
+        if self.camera_api:
+            # OldCameraAPI에는 close 메서드가 없으므로 확인 후 호출
+            if hasattr(self.camera_api, 'close'):
+                self.camera_api.close()
+
+        event.accept()
+
+if __name__ == '__main__':
+    app = QApplication(sys.argv)
+    main_window = MainWindow()
+    main_window.show()
+    sys.exit(app.exec_())
