@@ -79,16 +79,16 @@ class NewCameraAPI:
         url = NEW_CAMERA["nuc_url"].format(ip=self.ip, user_id=self.user_id, password=self.password)
         return self._send_sync_request(url)
 
-    def focus_start(self, direction):
-        url = NEW_CAMERA["focus_start_url"].format(ip=self.ip, user_id=self.user_id, password=self.password, direction=direction)
+    def focus_start(self, direction, speed=50):
+        url = NEW_CAMERA["focus_start_url"].format(ip=self.ip, user_id=self.user_id, password=self.password, direction=direction, focusspeed=speed)
         self._start_continuous_command(url)
 
     def focus_stop(self):
         url = NEW_CAMERA["focus_stop_url"].format(ip=self.ip, user_id=self.user_id, password=self.password)
         self._stop_continuous_command(url)
 
-    def zoom_start(self, direction):
-        url = NEW_CAMERA["zoom_start_url"].format(ip=self.ip, user_id=self.user_id, password=self.password, direction=direction)
+    def zoom_start(self, direction, speed=50):
+        url = NEW_CAMERA["zoom_start_url"].format(ip=self.ip, user_id=self.user_id, password=self.password, direction=direction, zoomspeed=speed)
         self._start_continuous_command(url)
 
     def zoom_stop(self):

@@ -5,12 +5,13 @@ import sys
 from config.camera_type import NEW_CAMERA, OLD_CAMERA
 from control.api_gu import OldCameraAPI
 from control.api_new import NewCameraAPI
+from control.autofocus_worker import AutoFocusWorker
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import *
 from rtsp.rtsp_streamer import RTSPStreamer
 
-CREDENTIALS_FILE = "E:/Coding_practice/new_ipcamera_통합/project/config/credentials.json"
+CREDENTIALS_FILE = "E:/Coding_practice/new_ipcamera_total/project/config/credentials.json"
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -76,8 +77,6 @@ class MainWindow(QMainWindow):
         self.disconnect_button.clicked.connect(self.disconnect_camera)
         connection_layout.addWidget(self.disconnect_button, 5, 0, 1, 2)
 
-        
-
         # Control group
         self.control_group = QGroupBox("Control")
         self.control_group.setEnabled(False)
@@ -89,6 +88,10 @@ class MainWindow(QMainWindow):
         self.nuc_button = QPushButton("NUC")
         self.nuc_button.clicked.connect(self.nuc_at_once)
         control_group_layout.addWidget(self.nuc_button)
+
+        self.autofocus_button = QPushButton("AutoFocus")
+        self.autofocus_button.clicked.connect(self.start_autofocus)
+        control_group_layout.addWidget(self.autofocus_button)
 
         focus_layout = QHBoxLayout()
         control_group_layout.addLayout(focus_layout)
@@ -120,6 +123,7 @@ class MainWindow(QMainWindow):
 
         self.rtsp_streamer = None
         self.camera_api = None
+        self.autofocus_worker = None
 
         self.load_credentials()
 
@@ -169,7 +173,6 @@ class MainWindow(QMainWindow):
         if self.rtsp_streamer:
             self.rtsp_streamer.stop_stream()
 
-        # RTSP 스트림은 항상 시작
         if self.new_camera_radio.isChecked():
             rtsp_url = NEW_CAMERA["rtsp_url"].format(ip=ip)
         else:
@@ -180,29 +183,29 @@ class MainWindow(QMainWindow):
         self.rtsp_streamer.set_video_label_size(self.video_label.size())
         self.rtsp_streamer.start_stream()
 
-        # API 제어는 NewCameraAPI 객체 생성 시 바로 활성화
         if self.new_camera_radio.isChecked():
             self.camera_api = NewCameraAPI(ip, user_id, password)
         else:
             self.camera_api = OldCameraAPI(ip, user_id, password)
 
-        # ID/PW 유효성 검사
         if not self.camera_api.verify_credentials():
             QMessageBox.warning(self, "Error", "ID 또는 비밀번호가 올바르지 않습니다.")
-            self.rtsp_streamer.stop_stream() # RTSP 스트림 중지
+            self.rtsp_streamer.stop_stream()
             self.rtsp_streamer = None
             self.camera_api = None
             return
 
-        self.control_group.setEnabled(True) # 구형은 별도 로그인 없이 바로 활성화
-
+        self.control_group.setEnabled(True)
         self.connect_button.setEnabled(False)
         self.disconnect_button.setEnabled(True)
 
         self.save_credentials()
         
-
     def disconnect_camera(self):
+        if self.autofocus_worker and self.autofocus_worker.isRunning():
+            self.autofocus_worker.stop()
+            self.autofocus_worker.wait()
+
         if self.rtsp_streamer:
             self.rtsp_streamer.stop_stream()
             self.rtsp_streamer = None
@@ -219,8 +222,6 @@ class MainWindow(QMainWindow):
         
         QMessageBox.information(self, "Disconnected", "카메라 연결이 해제되었습니다.")
 
-    
-
     def update_video_frame(self, pixmap):
         self.video_label.setPixmap(pixmap)
 
@@ -228,17 +229,44 @@ class MainWindow(QMainWindow):
         if self.camera_api:
             self.camera_api.nuc_at_once()
 
+    def start_autofocus(self):
+        if self.camera_api and self.rtsp_streamer:
+            self.set_controls_enabled(False)
+            self.autofocus_worker = AutoFocusWorker(self.camera_api, self.rtsp_streamer)
+            self.autofocus_worker.finished.connect(self.on_autofocus_finished)
+            self.autofocus_worker.progress.connect(self.update_status_bar)
+            self.autofocus_worker.start()
+
+    def on_autofocus_finished(self, success):
+        self.set_controls_enabled(True)
+        if success:
+            self.statusBar().showMessage("자동 초점 조정 완료", 5000)
+        else:
+            self.statusBar().showMessage("자동 초점 조정 중단됨", 5000)
+        self.autofocus_worker = None
+
+    def set_controls_enabled(self, enabled):
+        self.nuc_button.setEnabled(enabled)
+        self.autofocus_button.setEnabled(enabled)
+        self.focus_in_button.setEnabled(enabled)
+        self.focus_out_button.setEnabled(enabled)
+        self.zoom_in_button.setEnabled(enabled)
+        self.zoom_out_button.setEnabled(enabled)
+
+    def update_status_bar(self, message):
+        self.statusBar().showMessage(message)
+
     def focus_in_start(self):
         if self.camera_api:
             if isinstance(self.camera_api, NewCameraAPI):
-                self.camera_api.focus_start('in')
+                self.camera_api.focus_start('in', speed=30)
             else:
                 self.camera_api.focus_start(50)
 
     def focus_out_start(self):
         if self.camera_api:
             if isinstance(self.camera_api, NewCameraAPI):
-                self.camera_api.focus_start('out')
+                self.camera_api.focus_start('out', speed=30)
             else:
                 self.camera_api.focus_start(-50)
 
@@ -249,14 +277,14 @@ class MainWindow(QMainWindow):
     def zoom_in_start(self):
         if self.camera_api:
             if isinstance(self.camera_api, NewCameraAPI):
-                self.camera_api.zoom_start('in')
+                self.camera_api.zoom_start('in', speed=30)
             else:
                 self.camera_api.zoom_start(30)
 
     def zoom_out_start(self):
         if self.camera_api:
             if isinstance(self.camera_api, NewCameraAPI):
-                self.camera_api.zoom_start('out')
+                self.camera_api.zoom_start('out', speed=30)
             else:
                 self.camera_api.zoom_start(-30)
 
@@ -265,12 +293,14 @@ class MainWindow(QMainWindow):
             self.camera_api.zoom_stop()
 
     def closeEvent(self, event):
+        if self.autofocus_worker and self.autofocus_worker.isRunning():
+            self.autofocus_worker.stop()
+            self.autofocus_worker.wait()
+
         if self.rtsp_streamer:
             self.rtsp_streamer.stop_stream()
         
-        # API 핸들러가 존재하면 리소스를 정리
         if self.camera_api:
-            # OldCameraAPI에는 close 메서드가 없으므로 확인 후 호출
             if hasattr(self.camera_api, 'close'):
                 self.camera_api.close()
 

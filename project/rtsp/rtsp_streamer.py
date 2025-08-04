@@ -1,6 +1,6 @@
 import cv2
 import numpy as np
-from PyQt5.QtCore import QThread, pyqtSignal, Qt
+from PyQt5.QtCore import QThread, pyqtSignal, Qt, QMutex
 from PyQt5.QtGui import QImage, QPixmap, QPainter, QColor
 
 class RTSPStreamer(QThread):
@@ -11,6 +11,8 @@ class RTSPStreamer(QThread):
         self.rtsp_url = rtsp_url
         self.stop_flag = False
         self.video_label_size = None
+        self.current_frame = None
+        self.frame_mutex = QMutex()
 
     def set_video_label_size(self, size):
         self.video_label_size = size
@@ -35,6 +37,10 @@ class RTSPStreamer(QThread):
                     break # 재시도 실패 시 루프 종료
                 continue
 
+            self.frame_mutex.lock()
+            self.current_frame = frame.copy()
+            self.frame_mutex.unlock()
+
             if self.video_label_size:
                 rgb_image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 h, w, ch = rgb_image.shape
@@ -56,6 +62,12 @@ class RTSPStreamer(QThread):
 
         cap.release()
         print("RTSP stream stopped.")
+
+    def get_current_frame(self):
+        self.frame_mutex.lock()
+        frame = self.current_frame.copy() if self.current_frame is not None else None
+        self.frame_mutex.unlock()
+        return frame
 
     def start_stream(self):
         self.stop_flag = False

@@ -1,6 +1,5 @@
 /venv
 /documents
-*.md
 __pycache__/
 *.pyc
 *.log
