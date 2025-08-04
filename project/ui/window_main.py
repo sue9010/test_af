@@ -68,6 +68,10 @@ class MainWindow(QMainWindow):
         self.connect_button.clicked.connect(self.connect_camera)
         connection_layout.addWidget(self.connect_button, 4, 0, 1, 2)
 
+        self.disconnect_button = QPushButton("연결 해제")
+        self.disconnect_button.clicked.connect(self.disconnect_camera)
+        connection_layout.addWidget(self.disconnect_button, 5, 0, 1, 2)
+
         # Control group
         self.control_group = QGroupBox("Control")
         self.control_group.setEnabled(False)
@@ -141,6 +145,22 @@ class MainWindow(QMainWindow):
         else:
             self.camera_api = OldCameraAPI(ip, user_id, password)
             self.control_group.setEnabled(True) # 구형은 별도 로그인 없이 바로 활성화
+
+    def disconnect_camera(self):
+        if self.rtsp_streamer:
+            self.rtsp_streamer.stop_stream()
+            self.rtsp_streamer = None
+        
+        if self.camera_api:
+            if hasattr(self.camera_api, 'close'):
+                self.camera_api.close()
+            self.camera_api = None
+
+        self.video_label.setText("Video Stream will be displayed here.")
+        self.control_group.setEnabled(False)
+        self.connect_button.setEnabled(True)
+        self.disconnect_button.setEnabled(False)
+        QMessageBox.information(self, "Disconnected", "카메라 연결이 해제되었습니다.")
 
     def update_video_frame(self, pixmap):
         self.video_label.setPixmap(pixmap)
