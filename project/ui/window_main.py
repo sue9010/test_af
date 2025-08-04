@@ -76,22 +76,7 @@ class MainWindow(QMainWindow):
         self.disconnect_button.clicked.connect(self.disconnect_camera)
         connection_layout.addWidget(self.disconnect_button, 5, 0, 1, 2)
 
-        # Current Connection Info group
-        connection_info_group = QGroupBox("현재 연결 정보")
-        control_layout.addWidget(connection_info_group)
-
-        connection_info_layout = QFormLayout()
-        connection_info_group.setLayout(connection_info_layout)
-
-        self.current_ip_label = QLabel("IP: ")
-        self.current_id_label = QLabel("ID: ")
-        self.current_pw_label = QLabel("PW: ")
-        self.current_camera_type_label = QLabel("카메라 유형: ")
-
-        connection_info_layout.addRow(self.current_ip_label)
-        connection_info_layout.addRow(self.current_id_label)
-        connection_info_layout.addRow(self.current_pw_label)
-        connection_info_layout.addRow(self.current_camera_type_label)
+        
 
         # Control group
         self.control_group = QGroupBox("Control")
@@ -150,7 +135,7 @@ class MainWindow(QMainWindow):
                         self.old_camera_radio.setChecked(True)
                     else:
                         self.new_camera_radio.setChecked(True)
-                    self.update_current_connection_info(credentials.get('ip', ''), credentials.get('id', ''), credentials.get('pw', ''), credentials.get('camera_type'))
+                    
                 except json.JSONDecodeError:
                     print("Error decoding credentials.json. Starting with empty fields.")
 
@@ -215,7 +200,7 @@ class MainWindow(QMainWindow):
         self.disconnect_button.setEnabled(True)
 
         self.save_credentials()
-        self.update_current_connection_info(ip, user_id, password, 'old' if self.old_camera_radio.isChecked() else 'new')
+        
 
     def disconnect_camera(self):
         if self.rtsp_streamer:
@@ -231,14 +216,10 @@ class MainWindow(QMainWindow):
         self.control_group.setEnabled(False)
         self.connect_button.setEnabled(True)
         self.disconnect_button.setEnabled(False)
-        self.update_current_connection_info("", "", "", "") # 연결 해제 시 정보 초기화
+        
         QMessageBox.information(self, "Disconnected", "카메라 연결이 해제되었습니다.")
 
-    def update_current_connection_info(self, ip, user_id, password, camera_type):
-        self.current_ip_label.setText(f"IP: {ip}")
-        self.current_id_label.setText(f"ID: {user_id}")
-        self.current_pw_label.setText(f"PW: {'*' * len(password)}") # 비밀번호는 *로 표시
-        self.current_camera_type_label.setText(f"카메라 유형: {'구형' if camera_type == 'old' else '신형'}")
+    
 
     def update_video_frame(self, pixmap):
         self.video_label.setPixmap(pixmap)
