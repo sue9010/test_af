@@ -9,9 +9,10 @@ OLD_CAMERA = {
 
 NEW_CAMERA = {
     "rtsp_url": "rtsp://{ip}:554/stream1",
-    "nuc_url": "http://{ip}/cgi-bin/control/camthermalfunc.cgi?id={user_id}&passwd={password}&run_nuc=on",
+    "nuc_url": "http://{ip}/cgi-bin/control/camthermalfunc.cgi?id={user_id}&passwd={password}&action=setthermalfunc&run_nuc=on",
     "focus_start_url": "http://{ip}/cgi-bin/control/zf_control.cgi?id={user_id}&passwd={password}&action=setzfmove&focus={direction}&focusspeed=50",
     "focus_stop_url": "http://{ip}/cgi-bin/control/zf_control.cgi?id={user_id}&passwd={password}&action=setzfmove&focus=stop",
     "zoom_start_url": "http://{ip}/cgi-bin/control/zf_control.cgi?id={user_id}&passwd={password}&action=setzfmove&zoom={direction}&zoomspeed=50",
     "zoom_stop_url": "http://{ip}/cgi-bin/control/zf_control.cgi?id={user_id}&passwd={password}&action=setzfmove&zoom=stop"
 }
+
