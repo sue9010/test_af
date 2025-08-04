@@ -64,9 +64,20 @@ class NewCameraAPI:
         
         self._execute_single_command(stop_url)
 
+    def _send_sync_request(self, url):
+        try:
+            with requests.Session() as s:
+                s.headers.update({'Connection': 'close'})
+                response = s.get(url, timeout=5)
+                response.raise_for_status()  # Raises HTTPError for bad responses (4xx or 5xx)
+            return True
+        except requests.exceptions.RequestException as e:
+            print(f"API request failed for {url}: {e}")
+            return False
+
     def nuc_at_once(self):
         url = NEW_CAMERA["nuc_url"].format(ip=self.ip, user_id=self.user_id, password=self.password)
-        self._execute_single_command(url)
+        return self._send_sync_request(url)
 
     def focus_start(self, direction):
         url = NEW_CAMERA["focus_start_url"].format(ip=self.ip, user_id=self.user_id, password=self.password, direction=direction)
@@ -83,3 +94,15 @@ class NewCameraAPI:
     def zoom_stop(self):
         url = NEW_CAMERA["zoom_stop_url"].format(ip=self.ip, user_id=self.user_id, password=self.password)
         self._stop_continuous_command(url)
+
+    def verify_credentials(self):
+        print("Verifying credentials for NewCameraAPI...")
+        # NUC 명령을 통해 API 통신이 정상적인지 확인
+        # _send_request가 성공 시 True, 실패 시 False를 반환하므로 이를 활용
+        success = self.nuc_at_once()
+        if success:
+            print("NewCameraAPI credentials verified successfully.")
+            return True
+        else:
+            print("NewCameraAPI credentials verification failed: NUC command failed.")
+            return False

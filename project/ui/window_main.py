@@ -1,12 +1,16 @@
+import json
+import os
 import sys
-from PyQt5.QtWidgets import *
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QPixmap
 
-from rtsp.rtsp_streamer import RTSPStreamer
+from config.camera_type import NEW_CAMERA, OLD_CAMERA
 from control.api_gu import OldCameraAPI
 from control.api_new import NewCameraAPI
-from config.camera_type import OLD_CAMERA, NEW_CAMERA
+from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QPixmap
+from PyQt5.QtWidgets import *
+from rtsp.rtsp_streamer import RTSPStreamer
+
+CREDENTIALS_FILE = "E:/Coding_practice/new_ipcamera_통합/project/config/credentials.json"
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -72,6 +76,23 @@ class MainWindow(QMainWindow):
         self.disconnect_button.clicked.connect(self.disconnect_camera)
         connection_layout.addWidget(self.disconnect_button, 5, 0, 1, 2)
 
+        # Current Connection Info group
+        connection_info_group = QGroupBox("현재 연결 정보")
+        control_layout.addWidget(connection_info_group)
+
+        connection_info_layout = QFormLayout()
+        connection_info_group.setLayout(connection_info_layout)
+
+        self.current_ip_label = QLabel("IP: ")
+        self.current_id_label = QLabel("ID: ")
+        self.current_pw_label = QLabel("PW: ")
+        self.current_camera_type_label = QLabel("카메라 유형: ")
+
+        connection_info_layout.addRow(self.current_ip_label)
+        connection_info_layout.addRow(self.current_id_label)
+        connection_info_layout.addRow(self.current_pw_label)
+        connection_info_layout.addRow(self.current_camera_type_label)
+
         # Control group
         self.control_group = QGroupBox("Control")
         self.control_group.setEnabled(False)
@@ -115,6 +136,34 @@ class MainWindow(QMainWindow):
         self.rtsp_streamer = None
         self.camera_api = None
 
+        self.load_credentials()
+
+    def load_credentials(self):
+        if os.path.exists(CREDENTIALS_FILE):
+            with open(CREDENTIALS_FILE, 'r') as f:
+                try:
+                    credentials = json.load(f)
+                    self.ip_input.setText(credentials.get('ip', ''))
+                    self.id_input.setText(credentials.get('id', ''))
+                    self.pw_input.setText(credentials.get('pw', ''))
+                    if credentials.get('camera_type') == 'old':
+                        self.old_camera_radio.setChecked(True)
+                    else:
+                        self.new_camera_radio.setChecked(True)
+                    self.update_current_connection_info(credentials.get('ip', ''), credentials.get('id', ''), credentials.get('pw', ''), credentials.get('camera_type'))
+                except json.JSONDecodeError:
+                    print("Error decoding credentials.json. Starting with empty fields.")
+
+    def save_credentials(self):
+        credentials = {
+            'ip': self.ip_input.text(),
+            'id': self.id_input.text(),
+            'pw': self.pw_input.text(),
+            'camera_type': 'old' if self.old_camera_radio.isChecked() else 'new'
+        }
+        with open(CREDENTIALS_FILE, 'w') as f:
+            json.dump(credentials, f, indent=4)
+
     def connect_camera(self):
         ip = self.ip_input.text()
         user_id = self.id_input.text()
@@ -122,6 +171,14 @@ class MainWindow(QMainWindow):
 
         if not ip:
             QMessageBox.warning(self, "Error", "IP 주소를 입력하세요.")
+            return
+
+        if not user_id:
+            QMessageBox.warning(self, "Error", "ID를 입력하세요.")
+            return
+
+        if not password:
+            QMessageBox.warning(self, "Error", "비밀번호를 입력하세요.")
             return
 
         if self.rtsp_streamer:
@@ -141,10 +198,24 @@ class MainWindow(QMainWindow):
         # API 제어는 NewCameraAPI 객체 생성 시 바로 활성화
         if self.new_camera_radio.isChecked():
             self.camera_api = NewCameraAPI(ip, user_id, password)
-            self.control_group.setEnabled(True)
         else:
             self.camera_api = OldCameraAPI(ip, user_id, password)
-            self.control_group.setEnabled(True) # 구형은 별도 로그인 없이 바로 활성화
+
+        # ID/PW 유효성 검사
+        if not self.camera_api.verify_credentials():
+            QMessageBox.warning(self, "Error", "ID 또는 비밀번호가 올바르지 않습니다.")
+            self.rtsp_streamer.stop_stream() # RTSP 스트림 중지
+            self.rtsp_streamer = None
+            self.camera_api = None
+            return
+
+        self.control_group.setEnabled(True) # 구형은 별도 로그인 없이 바로 활성화
+
+        self.connect_button.setEnabled(False)
+        self.disconnect_button.setEnabled(True)
+
+        self.save_credentials()
+        self.update_current_connection_info(ip, user_id, password, 'old' if self.old_camera_radio.isChecked() else 'new')
 
     def disconnect_camera(self):
         if self.rtsp_streamer:
@@ -160,7 +231,14 @@ class MainWindow(QMainWindow):
         self.control_group.setEnabled(False)
         self.connect_button.setEnabled(True)
         self.disconnect_button.setEnabled(False)
+        self.update_current_connection_info("", "", "", "") # 연결 해제 시 정보 초기화
         QMessageBox.information(self, "Disconnected", "카메라 연결이 해제되었습니다.")
+
+    def update_current_connection_info(self, ip, user_id, password, camera_type):
+        self.current_ip_label.setText(f"IP: {ip}")
+        self.current_id_label.setText(f"ID: {user_id}")
+        self.current_pw_label.setText(f"PW: {'*' * len(password)}") # 비밀번호는 *로 표시
+        self.current_camera_type_label.setText(f"카메라 유형: {'구형' if camera_type == 'old' else '신형'}")
 
     def update_video_frame(self, pixmap):
         self.video_label.setPixmap(pixmap)
