@@ -1,7 +1,10 @@
+import time
+
 import cv2
 import numpy as np
-from PyQt5.QtCore import QThread, pyqtSignal, Qt, QMutex
-from PyQt5.QtGui import QImage, QPixmap, QPainter, QColor
+from PyQt5.QtCore import QMutex, Qt, QThread, pyqtSignal
+from PyQt5.QtGui import QColor, QImage, QPainter, QPixmap
+
 
 class RTSPStreamer(QThread):
     frame_signal = pyqtSignal(QPixmap)
@@ -36,6 +39,8 @@ class RTSPStreamer(QThread):
                     print(f"Error: Failed to re-open RTSP stream at {self.rtsp_url}")
                     break # 재시도 실패 시 루프 종료
                 continue
+            
+            timestamp = time.perf_counter()
 
             self.frame_mutex.lock()
             self.current_frame = frame.copy()
@@ -68,6 +73,13 @@ class RTSPStreamer(QThread):
         frame = self.current_frame.copy() if self.current_frame is not None else None
         self.frame_mutex.unlock()
         return frame
+
+    def get_current_frame_with_timestamp(self):
+        self.frame_mutex.lock()
+        frame = self.current_frame.copy() if self.current_frame is not None else None
+        timestamp = self.frame_timestamp
+        self.frame_mutex.unlock()
+        return frame, timestamp
 
     def start_stream(self):
         self.stop_flag = False

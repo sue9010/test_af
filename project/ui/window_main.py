@@ -5,7 +5,6 @@ import sys
 from config.camera_type import NEW_CAMERA, OLD_CAMERA
 from control.api_gu import OldCameraAPI
 from control.api_new import NewCameraAPI
-from control.autofocus_worker import AutoFocusWorker
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import *
@@ -89,9 +88,10 @@ class MainWindow(QMainWindow):
         self.nuc_button.clicked.connect(self.nuc_at_once)
         control_group_layout.addWidget(self.nuc_button)
 
-        self.autofocus_button = QPushButton("AutoFocus")
-        self.autofocus_button.clicked.connect(self.start_autofocus)
-        control_group_layout.addWidget(self.autofocus_button)
+        # AutoFocus button (removed for now)
+        # self.autofocus_button = QPushButton("AutoFocus")
+        # self.autofocus_button.clicked.connect(self.start_autofocus)
+        # control_group_layout.addWidget(self.autofocus_button)
 
         focus_layout = QHBoxLayout()
         control_group_layout.addLayout(focus_layout)
@@ -123,7 +123,7 @@ class MainWindow(QMainWindow):
 
         self.rtsp_streamer = None
         self.camera_api = None
-        self.autofocus_worker = None
+        # self.autofocus_worker = None # Removed autofocus worker
 
         self.load_credentials()
 
@@ -202,9 +202,9 @@ class MainWindow(QMainWindow):
         self.save_credentials()
         
     def disconnect_camera(self):
-        if self.autofocus_worker and self.autofocus_worker.isRunning():
-            self.autofocus_worker.stop()
-            self.autofocus_worker.wait()
+        # if self.autofocus_worker and self.autofocus_worker.isRunning(): # Removed autofocus worker
+        #     self.autofocus_worker.stop()
+        #     self.autofocus_worker.wait()
 
         if self.rtsp_streamer:
             self.rtsp_streamer.stop_stream()
@@ -229,25 +229,27 @@ class MainWindow(QMainWindow):
         if self.camera_api:
             self.camera_api.nuc_at_once()
 
-    def start_autofocus(self):
-        if self.camera_api and self.rtsp_streamer:
-            self.set_controls_enabled(False)
-            self.autofocus_worker = AutoFocusWorker(self.camera_api, self.rtsp_streamer)
-            self.autofocus_worker.finished.connect(self.on_autofocus_finished)
-            self.autofocus_worker.progress.connect(self.update_status_bar)
-            self.autofocus_worker.start()
+    # Removed autofocus related methods
+    # def start_autofocus(self):
+    #     if self.camera_api and self.rtsp_streamer:
+    #         self.set_controls_enabled(False)
+    #         self.autofocus_worker = AutoFocusWorker(self.camera_api, self.rtsp_streamer)
+    #         self.autofocus_worker.sharpness_mode = self.current_sharpness_mode
+    #         self.autofocus_worker.finished.connect(self.on_autofocus_finished)
+    #         self.autofocus_worker.progress.connect(self.update_status_bar)
+    #         self.autofocus_worker.start()
 
-    def on_autofocus_finished(self, success):
-        self.set_controls_enabled(True)
-        if success:
-            self.statusBar().showMessage("자동 초점 조정 완료", 5000)
-        else:
-            self.statusBar().showMessage("자동 초점 조정 중단됨", 5000)
-        self.autofocus_worker = None
+    # def on_autofocus_finished(self, success):
+    #     self.set_controls_enabled(True)
+    #     if success:
+    #         self.statusBar().showMessage("자동 초점 조정 완료", 5000)
+    #     else:
+    #         self.statusBar().showMessage("자동 초점 조정 중단됨", 5000)
+    #     self.autofocus_worker = None
 
     def set_controls_enabled(self, enabled):
         self.nuc_button.setEnabled(enabled)
-        self.autofocus_button.setEnabled(enabled)
+        # self.autofocus_button.setEnabled(enabled) # Removed autofocus button
         self.focus_in_button.setEnabled(enabled)
         self.focus_out_button.setEnabled(enabled)
         self.zoom_in_button.setEnabled(enabled)
@@ -293,9 +295,9 @@ class MainWindow(QMainWindow):
             self.camera_api.zoom_stop()
 
     def closeEvent(self, event):
-        if self.autofocus_worker and self.autofocus_worker.isRunning():
-            self.autofocus_worker.stop()
-            self.autofocus_worker.wait()
+        # if self.autofocus_worker and self.autofocus_worker.isRunning(): # Removed autofocus worker
+        #     self.autofocus_worker.stop()
+        #     self.autofocus_worker.wait()
 
         if self.rtsp_streamer:
             self.rtsp_streamer.stop_stream()
