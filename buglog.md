@@ -39,3 +39,11 @@
 **원인:** `QLabel`의 공간 제약으로 인해 긴 텍스트가 한 줄에 표시될 때 잘림.
 
 **수정:** `project/control/autofocus_worker.py` 파일의 `status_message_signal.emit` 호출 부분에 HTML `<br>` 태그를 사용하여 메시지를 두 줄로 나누어 표시하도록 수정함.
+
+### 2025년 8월 6일
+
+**버그:** `AttributeError: module 'numpy' has no attribute 'RankWarning'` 발생.
+
+**원인:** `autofocus_worker.py`에서 `np.RankWarning`을 사용하려고 시도했으나, 최신 NumPy 버전에서는 해당 경고가 제거되어 속성 접근 시 오류가 발생함.
+
+**수정:** `warnings` 모듈을 사용하여 특정 경고를 무시하려던 코드를 제거하고, `np.polyfit` 호출을 `try...except` 블록으로 감싸 `np.linalg.LinAlgError`와 `np.RankWarning`을 함께 처리하도록 수정함. 이로써 NumPy 버전에 상관없이 안정적으로 동작하도록 개선함.

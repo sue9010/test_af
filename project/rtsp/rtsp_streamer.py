@@ -44,6 +44,7 @@ class RTSPStreamer(QThread):
 
             self.frame_mutex.lock()
             self.current_frame = frame.copy()
+            self.frame_timestamp = timestamp
             self.frame_mutex.unlock()
 
             if self.video_label_size:

@@ -1,0 +1,16 @@
+(venv) E:\Coding_practice\new_ipcamera_total>E:/Coding_practice/new_ipcamera_total/venv/Scripts/python.exe e:/Coding_practice/new_ipcamera_total/project/main.py
+Verifying credentials for NewCameraAPI...
+NewCameraAPI credentials verified successfully.
+QWindowsWindow::setGeometry: Unable to set geometry 2562x1011+0+23 (frame: 2578x1050-8-8) on QWidgetWindow/"MainWindowClassWindow" on "\\.\DISPLAY1". Resulting geometry: 2560x1009+0+23 (frame: 2576x1048-8-8) margins: 8, 31, 8, 8 minimum size: 2562x1011 MINMAXINFO maxSize=0,0 maxpos=0,0 mintrack=2578,1050 maxtrack=0,0)
+[AF_RUN] Autofocus started with Laplacian Variance
+[AF_MOVE] Moving focus to initial far end position.
+[AF_SCAN] Starting focus range scan.
+Traceback (most recent call last):
+  File "e:\Coding_practice\new_ipcamera_total\project\control\autofocus_worker.py", line 56, in run
+    predicted_best_step = self._find_best_focus_by_curve_fitting(sharpness_values)
+  File "e:\Coding_practice\new_ipcamera_total\project\control\autofocus_worker.py", line 139, in _find_best_focus_by_curve_fitting
+    warnings.simplefilter('ignore', np.RankWarning)
+                                    ^^^^^^^^^^^^^^
+  File "E:\python\Lib\site-packages\numpy\__init__.py", line 808, in __getattr__
+    raise AttributeError(f"module {__name__!r} has no attribute {attr!r}")
+AttributeError: module 'numpy' has no attribute 'RankWarning'
