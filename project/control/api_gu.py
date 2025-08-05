@@ -83,8 +83,19 @@ class OldCameraAPI:
         url = OLD_CAMERA["nuc_url"].format(ip=self.ip)
         return self._send_sync_request(url)
 
-    def focus_start(self, direction):
-        url = OLD_CAMERA["focus_start_url"].format(ip=self.ip, direction=direction)
+    def focus_start(self, direction, speed=None):
+        # 'in'/'out' 방향을 구형 카메라 API의 'near'/'far'로 매핑
+        api_direction = ''
+        if direction == 'in':
+            api_direction = 'near'
+        elif direction == 'out':
+            api_direction = 'far'
+        else:
+            # 유효하지 않은 방향일 경우 기본값 설정 또는 오류 처리
+            print(f"Warning: Invalid direction '{direction}' for OldCameraAPI focus_start. Using 'near'.")
+            api_direction = 'near'
+
+        url = OLD_CAMERA["focus_start_url"].format(ip=self.ip, direction=api_direction)
         self._start_continuous_command(url)
 
     def focus_stop(self):

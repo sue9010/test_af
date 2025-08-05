@@ -5,8 +5,9 @@ import sys
 from config.camera_type import NEW_CAMERA, OLD_CAMERA
 from control.api_gu import OldCameraAPI
 from control.api_new import NewCameraAPI
+from control.autofocus_worker import AutoFocusWorker
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QPixmap
+from PyQt5.QtGui import QIntValidator, QPixmap
 from PyQt5.QtWidgets import *
 from rtsp.rtsp_streamer import RTSPStreamer
 
@@ -119,11 +120,70 @@ class MainWindow(QMainWindow):
         self.zoom_out_button.released.connect(self.zoom_stop)
         zoom_layout.addWidget(self.zoom_out_button)
 
+        # --- Start of new Autofocus section ---
+        autofocus_group = QGroupBox("Autofocus")
+        control_layout.addWidget(autofocus_group)
+        autofocus_layout = QVBoxLayout(autofocus_group)
+
+        self.autofocus_button = QPushButton("Auto Focus")
+        self.autofocus_button.clicked.connect(self.start_autofocus) # connect to new method
+        autofocus_layout.addWidget(self.autofocus_button)
+
+        # Focus measure method radio buttons
+        method_group = QGroupBox("Focus Measure Method")
+        autofocus_layout.addWidget(method_group)
+        method_layout = QVBoxLayout(method_group)
+
+        self.method_radio_group = QButtonGroup(self)
+        
+        self.radio_laplacian = QRadioButton("Laplacian Variance")
+        self.radio_tenengrad = QRadioButton("Tenengrad")
+        self.radio_brenner = QRadioButton("Brenner")
+        self.radio_luminance = QRadioButton("Luminance Variance")
+
+        self.method_radio_group.addButton(self.radio_laplacian)
+        self.method_radio_group.addButton(self.radio_tenengrad)
+        self.method_radio_group.addButton(self.radio_brenner)
+        self.method_radio_group.addButton(self.radio_luminance)
+
+        method_layout.addWidget(self.radio_laplacian)
+        method_layout.addWidget(self.radio_tenengrad)
+        method_layout.addWidget(self.radio_brenner)
+        method_layout.addWidget(self.radio_luminance)
+
+        self.radio_tenengrad.setChecked(True) # Default selection
+
+        # Autofocus parameters
+        param_group = QGroupBox("Autofocus Parameters")
+        autofocus_layout.addWidget(param_group)
+        param_layout = QGridLayout(param_group)
+
+        param_layout.addWidget(QLabel("Max Focus Steps:"), 0, 0)
+        self.max_focus_steps_input = QLineEdit("100") # Default value
+        self.max_focus_steps_input.setValidator(QIntValidator(1, 1000))
+        param_layout.addWidget(self.max_focus_steps_input, 0, 1)
+
+        param_layout.addWidget(QLabel("Move Duration (ms):"), 1, 0)
+        self.focus_move_duration_ms_input = QLineEdit("50") # Default value
+        self.focus_move_duration_ms_input.setValidator(QIntValidator(1, 1000))
+        param_layout.addWidget(self.focus_move_duration_ms_input, 1, 1)
+
+        param_layout.addWidget(QLabel("Focus Scan Speed:"), 2, 0)
+        self.focus_scan_speed_input = QLineEdit("10") # Default value
+        self.focus_scan_speed_input.setValidator(QIntValidator(1, 100))
+        param_layout.addWidget(self.focus_scan_speed_input, 2, 1)
+        
+        # Status bar for autofocus progress
+        self.autofocus_status_label = QLabel("Status: Idle")
+        autofocus_layout.addWidget(self.autofocus_status_label)
+
+        # --- End of new Autofocus section ---
+
         control_layout.addStretch(1)
 
         self.rtsp_streamer = None
         self.camera_api = None
-        # self.autofocus_worker = None # Removed autofocus worker
+        self.autofocus_worker = None # Initialize autofocus worker
 
         self.load_credentials()
 
@@ -152,6 +212,49 @@ class MainWindow(QMainWindow):
         }
         with open(CREDENTIALS_FILE, 'w') as f:
             json.dump(credentials, f, indent=4)
+
+    def start_autofocus(self):
+        if self.rtsp_streamer is None or self.camera_api is None:
+            QMessageBox.warning(self, "Autofocus Error", "카메라가 연결되지 않았습니다.")
+            return
+
+        if self.autofocus_worker and self.autofocus_worker.isRunning():
+            QMessageBox.information(self, "Autofocus", "자동 초점 조정이 이미 진행 중입니다.")
+            return
+
+        selected_method = self.method_radio_group.checkedButton().text()
+        max_focus_steps = int(self.max_focus_steps_input.text())
+        focus_move_duration_ms = int(self.focus_move_duration_ms_input.text())
+        focus_scan_speed = int(self.focus_scan_speed_input.text())
+
+        self.autofocus_status_label.setText(f"Status: Starting autofocus with {selected_method}...")
+
+        self.autofocus_worker = AutoFocusWorker(
+            self.camera_api,
+            self.rtsp_streamer,
+            selected_method,
+            max_focus_steps,
+            focus_move_duration_ms,
+            focus_scan_speed
+        )
+        self.autofocus_worker.sharpness_value_signal.connect(self.update_sharpness_display)
+        self.autofocus_worker.status_message_signal.connect(self.update_autofocus_status)
+        self.autofocus_worker.finished.connect(self.on_autofocus_finished)
+        self.autofocus_worker.start()
+
+    def update_sharpness_display(self, value):
+        # 여기에 선명도 값을 UI에 표시하는 로직 추가 (예: QLabel 업데이트)
+        self.autofocus_status_label.setText(f"Status: Sharpness: {value:.2f}")
+
+    def update_autofocus_status(self, message):
+        self.autofocus_status_label.setText(f"Status: {message}")
+
+    def on_autofocus_finished(self, success):
+        if success:
+            self.autofocus_status_label.setText("Status: Autofocus finished successfully.")
+        else:
+            self.autofocus_status_label.setText("Status: Autofocus stopped or failed.")
+        self.autofocus_worker = None
 
     def connect_camera(self):
         ip = self.ip_input.text()
@@ -202,9 +305,9 @@ class MainWindow(QMainWindow):
         self.save_credentials()
         
     def disconnect_camera(self):
-        # if self.autofocus_worker and self.autofocus_worker.isRunning(): # Removed autofocus worker
-        #     self.autofocus_worker.stop()
-        #     self.autofocus_worker.wait()
+        if self.autofocus_worker and self.autofocus_worker.isRunning():
+            self.autofocus_worker.stop()
+            self.autofocus_worker.wait()
 
         if self.rtsp_streamer:
             self.rtsp_streamer.stop_stream()
@@ -229,27 +332,8 @@ class MainWindow(QMainWindow):
         if self.camera_api:
             self.camera_api.nuc_at_once()
 
-    # Removed autofocus related methods
-    # def start_autofocus(self):
-    #     if self.camera_api and self.rtsp_streamer:
-    #         self.set_controls_enabled(False)
-    #         self.autofocus_worker = AutoFocusWorker(self.camera_api, self.rtsp_streamer)
-    #         self.autofocus_worker.sharpness_mode = self.current_sharpness_mode
-    #         self.autofocus_worker.finished.connect(self.on_autofocus_finished)
-    #         self.autofocus_worker.progress.connect(self.update_status_bar)
-    #         self.autofocus_worker.start()
-
-    # def on_autofocus_finished(self, success):
-    #     self.set_controls_enabled(True)
-    #     if success:
-    #         self.statusBar().showMessage("자동 초점 조정 완료", 5000)
-    #     else:
-    #         self.statusBar().showMessage("자동 초점 조정 중단됨", 5000)
-    #     self.autofocus_worker = None
-
     def set_controls_enabled(self, enabled):
         self.nuc_button.setEnabled(enabled)
-        # self.autofocus_button.setEnabled(enabled) # Removed autofocus button
         self.focus_in_button.setEnabled(enabled)
         self.focus_out_button.setEnabled(enabled)
         self.zoom_in_button.setEnabled(enabled)
@@ -295,9 +379,9 @@ class MainWindow(QMainWindow):
             self.camera_api.zoom_stop()
 
     def closeEvent(self, event):
-        # if self.autofocus_worker and self.autofocus_worker.isRunning(): # Removed autofocus worker
-        #     self.autofocus_worker.stop()
-        #     self.autofocus_worker.wait()
+        if self.autofocus_worker and self.autofocus_worker.isRunning():
+            self.autofocus_worker.stop()
+            self.autofocus_worker.wait()
 
         if self.rtsp_streamer:
             self.rtsp_streamer.stop_stream()

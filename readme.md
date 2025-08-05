@@ -10,8 +10,8 @@
 
 | 카메라 | RTSP URL                              | 제어                    | 문서                                                              |
 | --- | ------------------------------------- | --------------------- | --------------------------------------------------------------- |
-| 구형  | rtsp\://<IP>:554/Streaming/channels/0 | HTTP API (port 554)   | IICAPIv1.41.23.pdf                                              |
-| 신형  | rtsp\://<IP>:554/stream1              | HTTP API (port 80) | HTTP\_API\_Thermal\_Ver101.pdf, HTTP\_API\_Network\_Ver1.23.pdf |
+| 구형  | rtsp\://<IP>:554/Streaming/channels/0 | HTTP API (port 554)   | IICAPIv1.41.23.txt                                             |
+| 신형  | rtsp\://<IP>:554/stream1              | HTTP API (port 80) | HTTP_API_Network_Ver1.23.txt, HTTP_API_Thermal_Ver101.txt |
 
 ---
 
