@@ -257,3 +257,171 @@ def move_focus_to_initial_position(self):
 
 * 본 개선 작업은 성능 향상보다 **정확도와 안정성 확보**를 목표로 함
 * 향후 리팩토링 시 `current_focus_step`을 기반으로 **예측 정확도 개선 알고리즘** 연동 가능
+
+# Adaptive Bidirectional Hill Climbing Autofocus 구현 작업 목록 [완료]
+
+## 목표
+
+기존 고정 스텝 탐색 방식에서 벗어나, sharpness의 변화 양상을 기반으로 **방향성과 정밀도**를 동적으로 조절하는 autofocus 알고리즘을 구현한다.
+
+---
+
+## ✅ Task 1. 초기화 및 반복 구조 설정 [완료]
+
+### 설명:
+
+초점을 탐색할 전체 반복 횟수 (`iteration_count`)를 설정하고, 반복할 때마다 move duration과 scan speed를 점진적으로 줄여 정밀도를 높인다.
+
+### 구현 지시:
+
+* 클래스 변수 추가:
+
+  * `self.iteration_count = 3`
+  * `self.initial_focus_scan_speed = 100`
+  * `self.initial_move_duration_ms = 200`
+* 각 반복마다 다음처럼 감소:
+
+  ```python
+  focus_scan_speed = self.initial_focus_scan_speed // (iteration + 1)
+  move_duration_ms = self.initial_move_duration_ms // (iteration + 1)
+  ```
+
+---
+
+## ✅ Task 2. 방향성 기반 sharpness 변화 추적 루프 구현 [완료]
+
+### 설명:
+
+한 방향으로 이동하면서 sharpness가 상승하면 계속 진행, 하락하면 방향을 바꾸고 다시 측정
+
+### 구현 지시:
+
+* 루프 구조 설계:
+
+  * 현재 sharpness > 이전 sharpness → 같은 방향 유지
+  * 현재 sharpness < 이전 sharpness → 방향 반전 후 한 번 더 진행
+
+* 방향 전환 로직:
+
+  ```python
+  direction = 'in' if direction == 'out' else 'out'
+  ```
+
+* 최대 sharpness와 해당 위치 기억:
+
+  ```python
+  if sharpness > best_sharpness:
+      best_sharpness = sharpness
+      best_step_focus_position = current_step
+  ```
+
+---
+
+## ✅ Task 3. sharpness 값이 하락한 뒤 반대 방향에서도 하락하면 정지 조건 처리 [완료]
+
+### 설명:
+
+두 방향 모두 sharpness가 감소하는 경우 "정점에 도달"했다고 판단하고 현재 위치에 멈춤
+
+### 구현 지시:
+
+* `decline_count` 변수로 하락 여부 추적 (최대 2)
+* 두 번 연속 하락 시 탐색 종료:
+
+  ```python
+  if decline_count >= 2:
+      break
+  ```
+
+---
+
+## ✅ Task 4. 현재 위치 추적 변수 추가 및 이동 추적 로직 구성 [완료]
+
+### 설명:
+
+step 기반이 아닌 상대적 위치를 추적하여 현재 위치를 인식함
+
+### 구현 지시:
+
+* `self.current_focus_position = 0` 선언
+* 모터 이동 시 방향에 따라 증가/감소
+
+  ```python
+  self.current_focus_position += 1 if direction == 'in' else -1
+  ```
+
+---
+
+## ✅ Task 5. 반복 정밀도 향상을 위한 speed/duration 점진적 감소 구현 [완료]
+
+### 설명:
+
+각 반복마다 scan 속도 및 duration을 줄여가며 미세 초점 조정
+
+### 구현 지시:
+
+* `for iteration in range(self.iteration_count):` 루프 구성
+* 내부에서 duration/speed 조정하며 위의 hill climbing 수행
+
+---
+
+## ✅ Task 6. 최종 sharpness 위치로 복귀 및 UI 상태 출력 [완료]
+
+### 설명:
+
+최종적으로 가장 sharpness가 높았던 위치로 복귀 후 종료 메시지 출력
+
+### 구현 지시:
+
+* `best_focus_position` 기준으로 현재 위치에서 이동 거리 계산
+* `focus_start()`, `msleep()`, `focus_stop()`로 이동
+* `status_message_signal.emit()`으로 결과 표시:
+
+  ```python
+  f"Autofocus complete.<br>Best sharpness: {best_sharpness:.2f} at position {best_focus_position}"
+  ```
+
+---
+
+## ✅ Task 7. 중단 조건 및 유효성 예외 처리 [완료]
+
+### 설명:
+
+사용자 중단, 프레임 실패, stale frame 등 예외 발생 시 graceful exit 처리
+
+### 구현 지시:
+
+* `if not self._is_running:` 중간마다 검사
+* `frame is None` or `timestamp stale` 시 continue 및 로그 출력
+
+---
+
+## ✅ Task 8. UI에 알고리즘 선택 기능 추가 [완료]
+
+### 설명:
+
+사용자가 기존 방식(고정 스텝 스캔)과 새 방식(Adaptive Hill Climbing)을 선택할 수 있도록 UI에 옵션 추가
+
+### 구현 지시:
+
+* UI에 `QComboBox` 또는 `QRadioButtonGroup` 형태로 알고리즘 선택 메뉴 추가
+* 예시 항목:
+
+  * "Fixed Step Scan"
+  * "Adaptive Hill Climbing"
+* 선택된 알고리즘은 `focus_algorithm` 변수에 저장되어 `AutoFocusWorker`로 전달됨
+* `AutoFocusWorker` 내부에서 분기 처리:
+
+  ```python
+  if self.focus_algorithm == 'adaptive':
+      self._run_adaptive_focus()
+  else:
+      self._run_fixed_step_focus()
+  ```
+
+---
+
+## 보조 기능 (Optional)
+
+* `sharpness_values` 를 리스트로 저장하여 시각화 또는 디버깅 가능
+* 곡선 피팅 병행 비교 기능도 유지 가능 (fallback)

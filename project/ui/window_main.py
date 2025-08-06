@@ -172,6 +172,33 @@ class MainWindow(QMainWindow):
         self.focus_scan_speed_input = QLineEdit("10") # Default value
         self.focus_scan_speed_input.setValidator(QIntValidator(1, 100))
         param_layout.addWidget(self.focus_scan_speed_input, 2, 1)
+
+        param_layout.addWidget(QLabel("Algorithm:"), 3, 0)
+        self.autofocus_algorithm_combo = QComboBox()
+        self.autofocus_algorithm_combo.addItems(["Fixed Step Scan", "Adaptive Hill Climbing"])
+        param_layout.addWidget(self.autofocus_algorithm_combo, 3, 1)
+
+        # Adaptive Hill Climbing parameters
+        self.adaptive_params_group = QGroupBox("Adaptive Hill Climbing Parameters")
+        self.adaptive_params_group.setCheckable(True)
+        self.adaptive_params_group.setChecked(False)
+        autofocus_layout.addWidget(self.adaptive_params_group)
+        adaptive_params_layout = QGridLayout(self.adaptive_params_group)
+
+        adaptive_params_layout.addWidget(QLabel("Iteration Count:"), 0, 0)
+        self.iteration_count_input = QLineEdit("3")
+        self.iteration_count_input.setValidator(QIntValidator(1, 10))
+        adaptive_params_layout.addWidget(self.iteration_count_input, 0, 1)
+
+        adaptive_params_layout.addWidget(QLabel("Initial Scan Speed:"), 1, 0)
+        self.initial_scan_speed_input = QLineEdit("100")
+        self.initial_scan_speed_input.setValidator(QIntValidator(1, 100))
+        adaptive_params_layout.addWidget(self.initial_scan_speed_input, 1, 1)
+
+        adaptive_params_layout.addWidget(QLabel("Initial Move Duration (ms):"), 2, 0)
+        self.initial_move_duration_input = QLineEdit("200")
+        self.initial_move_duration_input.setValidator(QIntValidator(1, 1000))
+        adaptive_params_layout.addWidget(self.initial_move_duration_input, 2, 1)
         
         # Status bar for autofocus progress
         self.autofocus_status_label = QLabel("Status: Idle")
@@ -226,6 +253,16 @@ class MainWindow(QMainWindow):
         max_focus_steps = int(self.max_focus_steps_input.text())
         focus_move_duration_ms = int(self.focus_move_duration_ms_input.text())
         focus_scan_speed = int(self.focus_scan_speed_input.text())
+        selected_algorithm = self.autofocus_algorithm_combo.currentText()
+
+        # Pass adaptive parameters if the group is enabled
+        adaptive_params = {}
+        if self.adaptive_params_group.isChecked():
+            adaptive_params = {
+                'iteration_count': int(self.iteration_count_input.text()),
+                'initial_focus_scan_speed': int(self.initial_scan_speed_input.text()),
+                'initial_move_duration_ms': int(self.initial_move_duration_input.text())
+            }
 
         self.autofocus_status_label.setText(f"Status: Starting autofocus with {selected_method}...")
 
@@ -235,7 +272,9 @@ class MainWindow(QMainWindow):
             selected_method,
             max_focus_steps,
             focus_move_duration_ms,
-            focus_scan_speed
+            focus_scan_speed,
+            selected_algorithm,
+            adaptive_params
         )
         self.autofocus_worker.sharpness_value_signal.connect(self.update_sharpness_display)
         self.autofocus_worker.status_message_signal.connect(self.update_autofocus_status)
