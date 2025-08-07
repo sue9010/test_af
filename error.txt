@@ -1,16 +1,704 @@
-(venv) E:\Coding_practice\new_ipcamera_total>E:/Coding_practice/new_ipcamera_total/venv/Scripts/python.exe e:/Coding_practice/new_ipcamera_total/project/main.py
-Verifying credentials for NewCameraAPI...
-NewCameraAPI credentials verified successfully.
-QWindowsWindow::setGeometry: Unable to set geometry 2562x1011+0+23 (frame: 2578x1050-8-8) on QWidgetWindow/"MainWindowClassWindow" on "\\.\DISPLAY1". Resulting geometry: 2560x1009+0+23 (frame: 2576x1048-8-8) margins: 8, 31, 8, 8 minimum size: 2562x1011 MINMAXINFO maxSize=0,0 maxpos=0,0 mintrack=2578,1050 maxtrack=0,0)
-[AF_RUN] Autofocus started with Laplacian Variance
-[AF_MOVE] Moving focus to initial far end position.
-[AF_SCAN] Starting focus range scan.
-Traceback (most recent call last):
-  File "e:\Coding_practice\new_ipcamera_total\project\control\autofocus_worker.py", line 56, in run
-    predicted_best_step = self._find_best_focus_by_curve_fitting(sharpness_values)
-  File "e:\Coding_practice\new_ipcamera_total\project\control\autofocus_worker.py", line 139, in _find_best_focus_by_curve_fitting
-    warnings.simplefilter('ignore', np.RankWarning)
-                                    ^^^^^^^^^^^^^^
-  File "E:\python\Lib\site-packages\numpy\__init__.py", line 808, in __getattr__
-    raise AttributeError(f"module {__name__!r} has no attribute {attr!r}")
-AttributeError: module 'numpy' has no attribute 'RankWarning'
+[{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportMissingImports",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportMissingImports.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "가져오기 \"config.camera_type\"을(를) 확인할 수 없습니다.",
+	"source": "Pylance",
+	"startLineNumber": 16,
+	"startColumn": 6,
+	"endLineNumber": 16,
+	"endColumn": 24
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportMissingImports",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportMissingImports.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "가져오기 \"control.api_new\"을(를) 확인할 수 없습니다.",
+	"source": "Pylance",
+	"startLineNumber": 17,
+	"startColumn": 6,
+	"endLineNumber": 17,
+	"endColumn": 21
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportMissingImports",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportMissingImports.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "가져오기 \"control.autofocus_worker\"을(를) 확인할 수 없습니다.",
+	"source": "Pylance",
+	"startLineNumber": 18,
+	"startColumn": 6,
+	"endLineNumber": 18,
+	"endColumn": 30
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"threading\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 27,
+	"startColumn": 20,
+	"endLineNumber": 27,
+	"endColumn": 29
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"threading\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 34,
+	"startColumn": 27,
+	"endLineNumber": 34,
+	"endColumn": 36
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 425,
+	"startColumn": 30,
+	"endLineNumber": 425,
+	"endColumn": 32
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 425,
+	"startColumn": 44,
+	"endLineNumber": 425,
+	"endColumn": 46
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 428,
+	"startColumn": 32,
+	"endLineNumber": 428,
+	"endColumn": 34
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 428,
+	"startColumn": 46,
+	"endLineNumber": 428,
+	"endColumn": 48
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 431,
+	"startColumn": 31,
+	"endLineNumber": 431,
+	"endColumn": 33
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 431,
+	"startColumn": 46,
+	"endLineNumber": 431,
+	"endColumn": 48
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 449,
+	"startColumn": 29,
+	"endLineNumber": 449,
+	"endColumn": 31
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 450,
+	"startColumn": 51,
+	"endLineNumber": 450,
+	"endColumn": 53
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 452,
+	"startColumn": 29,
+	"endLineNumber": 452,
+	"endColumn": 31
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 452,
+	"startColumn": 57,
+	"endLineNumber": 452,
+	"endColumn": 59
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 457,
+	"startColumn": 33,
+	"endLineNumber": 457,
+	"endColumn": 35
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 460,
+	"startColumn": 37,
+	"endLineNumber": 460,
+	"endColumn": 39
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 462,
+	"startColumn": 102,
+	"endLineNumber": 462,
+	"endColumn": 104
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 463,
+	"startColumn": 36,
+	"endLineNumber": 463,
+	"endColumn": 38
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 466,
+	"startColumn": 37,
+	"endLineNumber": 466,
+	"endColumn": 39
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"scrolledtext\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 472,
+	"startColumn": 25,
+	"endLineNumber": 472,
+	"endColumn": 37
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 472,
+	"startColumn": 70,
+	"endLineNumber": 472,
+	"endColumn": 72
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 472,
+	"startColumn": 96,
+	"endLineNumber": 472,
+	"endColumn": 98
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 473,
+	"startColumn": 33,
+	"endLineNumber": 473,
+	"endColumn": 35
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 480,
+	"startColumn": 36,
+	"endLineNumber": 480,
+	"endColumn": 38
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 495,
+	"startColumn": 36,
+	"endLineNumber": 495,
+	"endColumn": 38
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 496,
+	"startColumn": 30,
+	"endLineNumber": 496,
+	"endColumn": 32
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 497,
+	"startColumn": 27,
+	"endLineNumber": 497,
+	"endColumn": 29
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 498,
+	"startColumn": 36,
+	"endLineNumber": 498,
+	"endColumn": 38
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"Image\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 505,
+	"startColumn": 19,
+	"endLineNumber": 505,
+	"endColumn": 24
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"ImageTk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 507,
+	"startColumn": 22,
+	"endLineNumber": 507,
+	"endColumn": 29
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 533,
+	"startColumn": 44,
+	"endLineNumber": 533,
+	"endColumn": 46
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 534,
+	"startColumn": 43,
+	"endLineNumber": 534,
+	"endColumn": 45
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"threading\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 543,
+	"startColumn": 37,
+	"endLineNumber": 543,
+	"endColumn": 46
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 556,
+	"startColumn": 40,
+	"endLineNumber": 556,
+	"endColumn": 42
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 557,
+	"startColumn": 39,
+	"endLineNumber": 557,
+	"endColumn": 41
+},{
+	"resource": "/e:/Coding_practice/new_ipcamera_total/1_test_autofocus.py",
+	"owner": "python",
+	"code": {
+		"value": "reportUndefinedVariable",
+		"target": {
+			"$mid": 1,
+			"path": "/microsoft/pylance-release/blob/main/docs/diagnostics/reportUndefinedVariable.md",
+			"scheme": "https",
+			"authority": "github.com"
+		}
+	},
+	"severity": 4,
+	"message": "\"tk\"이(가) 정의되지 않았습니다.",
+	"source": "Pylance",
+	"startLineNumber": 561,
+	"startColumn": 12,
+	"endLineNumber": 561,
+	"endColumn": 14
+}]

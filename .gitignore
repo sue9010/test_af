@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 *.log
 .DS_Store
+/test_screenshots_old
+/test_screenshots

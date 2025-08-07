@@ -1,0 +1,34 @@
+Autofocus test started with parameters:
+  initial_short_sweep_duration_ms: 200
+  decline_threshold_percent: 10
+  max_sweep_iterations: 3
+  focus_speed: 100
+  measurement_interval_ms: 50
+Verifying credentials...
+Connection successful. Waiting for stream to stabilize...
+
+--- Step: Deliberately De-focusing Camera ---
+OK: De-focus complete. Waiting for a moment...
+
+--- Starting Adaptive Full Sweep Autofocus ---
+(Goal: Find sharpness close to Ground Truth: 2900.00)
+Moving to far end to establish start point...
+
+--- Sweep Iteration 1/3 (Range: 5000ms, Direction: in) ---
+Sweep: 52ms, Sharpness = 46.73
+Sweep: 124ms, Sharpness = 47.38
+Sweep: 186ms, Sharpness = 45.96
+Sweep: 245ms, Sharpness = 46.58
+Sweep: 305ms, Sharpness = 46.62
+Sweep: 376ms, Sharpness = 47.00
+Sweep: 437ms, Sharpness = 47.11
+Sweep: 545ms, Sharpness = 47.12
+Sweep: 620ms, Sharpness = 46.11
+Sweep: 693ms, Sharpness = 44.97
+Sweep: 753ms, Sharpness = 56.73
+Sweep: 838ms, Sharpness = 47.42
+Sharpness declined by >10%. Stopping sweep.
+An error occurred during autofocus process: module 'numpy' has no attribute 'RankWarning'
+Cleaning up resources...
+Autofocus process took 11.21 seconds.
+Test results logged to test_results.csv
